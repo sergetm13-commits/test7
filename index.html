@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Empathia</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Empathia">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      height: 100%;
+      overflow: hidden;
+    }
+    video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      background: black;
+      transform: translateY(-19px); /* Сдвиг видео вверх на ~0.5 см */
+    }
+  </style>
+</head>
+<body>
+  <video id="vid" autoplay muted playsinline loop>
+    <source src="video.mp4" type="video/mp4">
+  </video>
+
+  <script>
+    const v = document.getElementById('vid');
+
+    // Автозапуск видео
+    document.addEventListener('DOMContentLoaded', () => {
+      const playPromise = v.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          document.body.addEventListener('touchstart', () => v.play(), { once: true });
+        });
+      }
+    });
+
+    // "Hold to pause" — удерживаешь палец = пауза, отпускаешь = play
+    let isPausedByTouch = false;
+
+    const pauseVideo = (e) => {
+      e.preventDefault();
+      if (!v.paused) {
+        v.pause();
+        isPausedByTouch = true;
+      }
+    };
+
+    const resumeVideo = (e) => {
+      e.preventDefault();
+      if (isPausedByTouch) {
+        v.play();
+        isPausedByTouch = false;
+      }
+    };
+
+    // Поддержка сенсорных экранов и мыши
+    document.addEventListener('touchstart', pauseVideo);
+    document.addEventListener('touchend', resumeVideo);
+    document.addEventListener('mousedown', pauseVideo);
+    document.addEventListener('mouseup', resumeVideo);
+
+    // Регистрация сервис-воркера для PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
